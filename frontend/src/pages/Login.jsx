@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/logo.svg';
@@ -75,6 +75,7 @@ function Login() {
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+        <p className="mt-3 mb-0 text-center">No account? <Link to="/register">Register</Link></p>
       </div>
     </div>
   );

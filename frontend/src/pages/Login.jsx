@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/logo.svg';
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -44,7 +45,7 @@ function Login() {
   return (
     <div className="container" style={{ maxWidth: 420, marginTop: 80 }}>
       <div className="card p-4 shadow-sm">
-        <h2 className="mb-1">Visitor Management</h2>
+        <img src={logo} alt="VMS logo" height="48" className="mb-3" />
         <p className="text-muted">Sign in to continue</p>
         {serverError && <div className="alert alert-danger">{serverError}</div>}
         <form onSubmit={handleSubmit} noValidate>

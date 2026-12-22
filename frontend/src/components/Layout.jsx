@@ -2,6 +2,14 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const links = [
+  { to: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2' },
+  { to: '/visitors', label: 'Visitors', icon: 'bi-people' },
+  { to: '/visits', label: 'Visits', icon: 'bi-clock-history', end: true },
+  { to: '/visits/new', label: 'New check-in', icon: 'bi-door-open' },
+  { to: '/staff', label: 'Staff', icon: 'bi-shield-lock', admin: true },
+];
+
 function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -11,37 +19,59 @@ function Layout() {
     logout();
     navigate('/login');
   };
-  const link = ({ isActive }) => `nav-link ${isActive ? 'active fw-semibold' : ''}`;
+  const initials = user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <>
-      <nav className="navbar navbar-expand-md navbar-dark bg-dark">
-        <div className="container">
-          <span className="navbar-brand fw-bold">VMS</span>
-          <button className="navbar-toggler" onClick={() => setOpen(!open)}>
-            <span className="navbar-toggler-icon" />
-          </button>
-          <div className={`collapse navbar-collapse ${open ? 'show' : ''}`}>
-            <ul className="navbar-nav me-auto" onClick={() => setOpen(false)}>
-              <li className="nav-item"><NavLink to="/dashboard" className={link}>Dashboard</NavLink></li>
-              <li className="nav-item"><NavLink to="/visitors" className={link}>Visitors</NavLink></li>
-              <li className="nav-item"><NavLink to="/visits" className={link}>Visits</NavLink></li>
-              <li className="nav-item"><NavLink to="/visits/new" className={link}>New check-in</NavLink></li>
-              {user.role === 'admin' && (
-                <li className="nav-item"><NavLink to="/staff" className={link}>Staff</NavLink></li>
-              )}
-            </ul>
-            <span className="text-light me-3">
-              {user.name} <span className="badge bg-primary">{user.role}</span>
-            </span>
-            <button className="btn btn-outline-light btn-sm" onClick={handleLogout}>Sign out</button>
+    <div className="app-shell">
+      <div className={`scrim ${open ? 'show' : ''}`} onClick={() => setOpen(false)} />
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <div className="brand">
+          <img src="/favicon.svg" alt="" height="38" />
+          <div>
+            <div className="brand-name">VMS</div>
+            <div className="brand-sub">Visitor Management</div>
           </div>
         </div>
-      </nav>
-      <main className="container py-4">
-        <Outlet />
-      </main>
-    </>
+        <nav className="side-nav" onClick={() => setOpen(false)}>
+          {links
+            .filter((l) => !l.admin || user.role === 'admin')
+            .map((l) => (
+              <NavLink key={l.to} to={l.to} end={l.end}
+                className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
+                <i className={`bi ${l.icon}`} /> {l.label}
+              </NavLink>
+            ))}
+        </nav>
+        <div className="side-foot">
+          <button className="signout" onClick={handleLogout}>
+            <i className="bi bi-box-arrow-right" /> Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <button className="menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
+            <i className="bi bi-list" />
+          </button>
+          <div className="ms-auto d-flex align-items-center gap-3">
+            {/* <NavLink to="/visits/new" className="btn btn-primary btn-sm d-none d-sm-inline-flex">
+              <i className="bi bi-plus-lg me-1" /> New check-in
+            </NavLink> */}
+            <div className="user-chip">
+              <span className="avatar">{initials}</span>
+              <div className="d-none d-sm-block lh-1">
+                <div className="fw-semibold small mb-1">{user.name}</div>
+                <span className="role-pill">{user.role}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
   );
 }
 export default Layout;

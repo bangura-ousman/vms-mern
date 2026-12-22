@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getVisitor, createVisitor, updateVisitor } from '../services/visitorService';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
 
-const empty = { fullName: '', phone: '', email: '', idType: 'National ID', idNumber: '', company: '' };
+const empty = { fullName: '', phone: '', email: '', idType: '', idNumber: '', company: '' };
 
 function VisitorForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState(empty);
+  const location = useLocation();
+  const [form, setForm] = useState({ ...empty, fullName: location.state?.fullName || '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -17,7 +18,17 @@ function VisitorForm() {
   useEffect(() => {
     if (id) {
       getVisitor(id)
-        .then((res) => setForm({ ...empty, ...res.data }))
+        .then((res) => {
+          const v = res.data;
+          setForm({
+            fullName: v.fullName || '',
+            phone: v.phone || '',
+            email: v.email || '',
+            idType: v.idType || '',
+            idNumber: v.idNumber || '',
+            company: v.company || '',
+          });
+        })
         .catch((err) => setServerError(errorText(err)));
     }
   }, [id]);
@@ -28,8 +39,8 @@ function VisitorForm() {
     const found = {};
     if (!form.fullName.trim()) found.fullName = 'Full name is required';
     if (!/^[0-9+\s-]{7,}$/.test(form.phone)) found.phone = 'Enter a valid phone number';
-    if (!form.idNumber.trim()) found.idNumber = 'ID number is required';
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
+    if (form.idNumber.trim() && !form.idType) found.idType = 'Choose the ID type';
     return found;
   };
 
@@ -40,9 +51,15 @@ function VisitorForm() {
     if (Object.keys(found).length) return;
     setSaving(true);
     try {
-      if (id) await updateVisitor(id, form);
-      else await createVisitor(form);
-      navigate('/visitors');
+      if (id) {
+        await updateVisitor(id, form);
+        navigate('/visitors');
+      } else {
+        const res = await createVisitor(form);
+        // coming from New check-in: go back there with this visitor searched
+        if (location.state?.back) navigate(location.state.back, { state: { search: res.data.fullName } });
+        else navigate('/visitors');
+      }
     } catch (err) {
       setServerError(errorText(err));
     } finally {
@@ -56,8 +73,9 @@ function VisitorForm() {
       <input
         name={name}
         type={type}
+        autoComplete="off"
         className={`form-control ${errors[name] ? 'is-invalid' : ''}`}
-        value={form[name] || ''}
+        value={form[name]}
         onChange={handleChange}
       />
       <div className="invalid-feedback">{errors[name]}</div>
@@ -68,25 +86,32 @@ function VisitorForm() {
     <>
       <h2 className="mb-3">{id ? 'Edit visitor' : 'Add visitor'}</h2>
       <Message type="danger" text={serverError} onClose={() => setServerError('')} />
-      <form onSubmit={handleSubmit} noValidate className="card shadow-sm p-4">
+      <form onSubmit={handleSubmit} noValidate className="card p-4">
         <div className="row g-3">
           {input('fullName', 'Full name')}
           {input('phone', 'Phone')}
           {input('email', 'Email (optional)', 'email')}
           <div className="col-md-6">
             <label className="form-label">ID type</label>
-            <select name="idType" className="form-select" value={form.idType} onChange={handleChange}>
+            <select
+              name="idType"
+              className={`form-select ${errors.idType ? 'is-invalid' : ''}`}
+              value={form.idType}
+              onChange={handleChange}
+            >
+              <option value="">No ID presented</option>
               <option>National ID</option>
               <option>Passport</option>
               <option>Driver's License</option>
             </select>
+            <div className="invalid-feedback">{errors.idType}</div>
           </div>
-          {input('idNumber', 'ID number')}
+          {input('idNumber', 'ID number (optional)')}
           {input('company', 'Company (optional)')}
         </div>
         <div className="mt-4">
           <button className="btn btn-primary me-2" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-          <button type="button" className="btn btn-outline-secondary" onClick={() => navigate('/visitors')}>Cancel</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>Cancel</button>
         </div>
       </form>
     </>

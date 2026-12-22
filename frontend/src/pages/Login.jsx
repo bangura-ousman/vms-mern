@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+// import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
-import logo from '../assets/logo.svg';
+import AuthShell from '../components/AuthShell';
+import Message from '../components/Message';
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -12,9 +14,7 @@ function Login() {
   const { saveLogin } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const validate = () => {
     const found = {};
@@ -42,42 +42,33 @@ function Login() {
     }
   };
 
-  return (
-    <div className="container" style={{ maxWidth: 420, marginTop: 80 }}>
-      <div className="card p-4 shadow-sm">
-        <img src={logo} alt="VMS logo" height="48" className="mb-3" />
-        <p className="text-muted">Sign in to continue</p>
-        {serverError && <div className="alert alert-danger">{serverError}</div>}
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="mb-3">
-            <label className="form-label">Email</label>
-            <input
-              name="email"
-              type="email"
-              className={`form-control ${errors.email ? 'is-invalid' : ''}`}
-              value={form.email}
-              onChange={handleChange}
-            />
-            <div className="invalid-feedback">{errors.email}</div>
-          </div>
-          <div className="mb-3">
-            <label className="form-label">Password</label>
-            <input
-              name="password"
-              type="password"
-              className={`form-control ${errors.password ? 'is-invalid' : ''}`}
-              value={form.password}
-              onChange={handleChange}
-            />
-            <div className="invalid-feedback">{errors.password}</div>
-          </div>
-          <button className="btn btn-primary w-100" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-        <p className="mt-3 mb-0 text-center">No account? <Link to="/register">Register</Link></p>
+  const field = (name, label, type, icon, auto) => (
+    <div className="mb-3">
+      <label className="form-label">{label}</label>
+      <div className="input-icon">
+        <i className={`bi ${icon}`} />
+        <input name={name} type={type} autoComplete={auto}
+          className={`form-control ${errors[name] ? 'is-invalid' : ''}`}
+          value={form[name]} onChange={handleChange} />
+        <div className="invalid-feedback">{errors[name]}</div>
       </div>
     </div>
+  );
+
+  return (
+    <AuthShell title="Welcome back" subtitle="Sign in to continue">
+      <Message type="danger" text={serverError} onClose={() => setServerError('')} />
+      <form onSubmit={handleSubmit} noValidate>
+        {field('email', 'Email', 'email', 'bi-envelope', 'username')}
+        {field('password', 'Password', 'password', 'bi-lock', 'current-password')}
+        <button className="btn btn-primary w-100 py-2" disabled={loading}>
+          {loading ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
+      {/* <p className="mt-4 mb-0 text-center text-muted">
+        No account? <Link to="/register">Register</Link>
+      </p> */}
+    </AuthShell>
   );
 }
 

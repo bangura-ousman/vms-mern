@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { register } from '../services/authService';
+import AuthShell from '../components/AuthShell';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
 
@@ -29,6 +30,7 @@ function Register() {
     if (Object.keys(found).length) return;
     setLoading(true);
     try {
+      // no role is sent: the backend decides it
       await register({ name: form.name, email: form.email, password: form.password });
       navigate('/login');
     } catch (err) {
@@ -38,30 +40,36 @@ function Register() {
     }
   };
 
-  const input = (name, label, type = 'text') => (
+  const field = (name, label, type, icon, auto) => (
     <div className="mb-3">
       <label className="form-label">{label}</label>
-      <input name={name} type={type} className={`form-control ${errors[name] ? 'is-invalid' : ''}`}
-        value={form[name]} onChange={handleChange} />
-      <div className="invalid-feedback">{errors[name]}</div>
+      <div className="input-icon">
+        <i className={`bi ${icon}`} />
+        <input name={name} type={type} autoComplete={auto}
+          className={`form-control ${errors[name] ? 'is-invalid' : ''}`}
+          value={form[name]} onChange={handleChange} />
+        <div className="invalid-feedback">{errors[name]}</div>
+      </div>
     </div>
   );
 
   return (
-    <div className="container" style={{ maxWidth: 420, marginTop: 60 }}>
-      <div className="card p-4 shadow-sm">
-        <h2 className="mb-3">Create account</h2>
-        <Message type="danger" text={serverError} onClose={() => setServerError('')} />
-        <form onSubmit={handleSubmit} noValidate>
-          {input('name', 'Full name')}
-          {input('email', 'Email', 'email')}
-          {input('password', 'Password', 'password')}
-          {input('confirm', 'Confirm password', 'password')}
-          <button className="btn btn-primary w-100" disabled={loading}>{loading ? 'Creating...' : 'Register'}</button>
-        </form>
-        <p className="mt-3 mb-0 text-center">Already registered? <Link to="/login">Sign in</Link></p>
-      </div>
-    </div>
+    <AuthShell title="First-time setup" subtitle="Create the first admin account">
+      <Message type="danger" text={serverError} onClose={() => setServerError('')} />
+      <form onSubmit={handleSubmit} noValidate>
+        {field('name', 'Full name', 'text', 'bi-person', 'name')}
+        {field('email', 'Email', 'email', 'bi-envelope', 'username')}
+        {field('password', 'Password', 'password', 'bi-lock', 'new-password')}
+        {field('confirm', 'Confirm password', 'password', 'bi-lock-fill', 'new-password')}
+        <button className="btn btn-primary w-100 py-2" disabled={loading}>
+          {loading ? 'Creating account...' : 'Create admin account'}
+        </button>
+      </form>
+      <p className="mt-4 mb-0 text-center text-muted">
+        Already registered? <Link to="/login">Sign in</Link>
+      </p>
+    </AuthShell>
   );
 }
+
 export default Register;

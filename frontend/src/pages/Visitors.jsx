@@ -27,6 +27,7 @@ function Visitors() {
       .finally(() => setLoading(false));
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(load, [search, page]);
 
   const handleDelete = async (id) => {
@@ -64,7 +65,7 @@ function Visitors() {
                 <tr key={v._id}>
                   <td>{v.fullName}</td>
                   <td>{v.phone}</td>
-                  <td>{v.idNumber}</td>
+                  <td>{v.idNumber || '-'}</td>
                   <td className="text-end">
                     <Link to={`/visitors/${v._id}`} className="btn btn-sm btn-outline-primary me-1">View</Link>
                     <Link to={`/visitors/${v._id}/edit`} className="btn btn-sm btn-outline-secondary me-1">Edit</Link>

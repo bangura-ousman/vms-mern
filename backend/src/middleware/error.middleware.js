@@ -6,14 +6,30 @@ const notFound = (req, res, next) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  const statusCode =
+  let statusCode =
     res.statusCode && res.statusCode !== 200
       ? res.statusCode
       : err.statusCode || 500;
 
+  let message = err.message || "Internal server error.";
+
+  // Handle MongoDB duplicate-key errors.
+  if (err.code === 11000) {
+    statusCode = 409;
+
+    const field = Object.keys(err.keyValue || {})[0];
+
+    message =
+      field === "email"
+        ? "A staff account with this email already exists."
+        : field === "idNumber"
+          ? "A visitor with this identification number already exists."
+          : "A record with this value already exists.";
+  }
+
   const response = {
     success: false,
-    message: err.message || "Internal server error."
+    message
   };
 
   // Only expose debugging details during development.

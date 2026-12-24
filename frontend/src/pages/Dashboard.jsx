@@ -27,15 +27,15 @@ function Dashboard() {
   const firstName = user.name.trim().split(/\s+/)[0];
   const daily = stats.daily || [];
   const byDepartment = (stats.byDepartment || []).slice(0, 5);
-  const recent = stats.recent || [];
+  const recent = stats.recentVisits || [];
   const maxDay = Math.max(...daily.map((d) => d.count), 1);
   const maxDept = Math.max(...byDepartment.map((d) => d.count), 1);
 
   const cards = [
-    ['Inside now', stats.insideNow, 'bi-person-check', 'blue'],
-    ['Visits today', stats.today, 'bi-calendar-day', 'green'],
-    ['This week', stats.week, 'bi-calendar-week', 'purple'],
-    ['This month', stats.month, 'bi-calendar3', 'orange'],
+    ['Inside now', stats.visitorsInside, 'bi-person-check', 'blue'],
+    ['Visits today', stats.visitsToday, 'bi-calendar-day', 'green'],
+    ['This week', stats.visitsThisWeek, 'bi-calendar-week', 'purple'],
+    ['This month', stats.visitsThisMonth, 'bi-calendar3', 'orange'],
   ];
 
   const actions = [

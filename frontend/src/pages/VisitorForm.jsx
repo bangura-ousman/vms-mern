@@ -19,7 +19,7 @@ function VisitorForm() {
     if (id) {
       getVisitor(id)
         .then((res) => {
-          const v = res.data;
+          const v = res.data.data.visitor;
           setForm({
             fullName: v.fullName || '',
             phone: v.phone || '',
@@ -40,7 +40,8 @@ function VisitorForm() {
     if (!form.fullName.trim()) found.fullName = 'Full name is required';
     if (!/^[0-9+\s-]{7,}$/.test(form.phone)) found.phone = 'Enter a valid phone number';
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
-    if (form.idNumber.trim() && !form.idType) found.idType = 'Choose the ID type';
+    if (!form.idType) found.idType = 'Choose the ID type';
+    if (!form.idNumber.trim()) found.idNumber = 'ID number is required';
     return found;
   };
 
@@ -57,7 +58,7 @@ function VisitorForm() {
       } else {
         const res = await createVisitor(form);
         // coming from New check-in: go back there with this visitor searched
-        if (location.state?.back) navigate(location.state.back, { state: { search: res.data.fullName } });
+        if (location.state?.back) navigate(location.state.back, { state: { search: res.data.data.visitor.fullName } });
         else navigate('/visitors');
       }
     } catch (err) {
@@ -99,14 +100,15 @@ function VisitorForm() {
               value={form.idType}
               onChange={handleChange}
             >
-              <option value="">No ID presented</option>
+              <option value="">Select ID type</option>
               <option>National ID</option>
               <option>Passport</option>
               <option>Driver's License</option>
+              <option>Other</option>
             </select>
             <div className="invalid-feedback">{errors.idType}</div>
           </div>
-          {input('idNumber', 'ID number (optional)')}
+          {input('idNumber', 'ID number')}
           {input('company', 'Company (optional)')}
         </div>
         <div className="mt-4">

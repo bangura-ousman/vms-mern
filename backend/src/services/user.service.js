@@ -29,12 +29,14 @@ async function updateUser(id, data, currentUserId) {
     error.statusCode = 400;
     throw error;
   }
-  const user = await User.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+  const user = await User.findById(id);
   if (!user) {
     const error = new Error("Staff user not found.");
     error.statusCode = 404;
     throw error;
   }
+  Object.assign(user, data);
+  await user.save();
   return user;
 }
 

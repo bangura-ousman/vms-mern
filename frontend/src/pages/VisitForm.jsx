@@ -26,7 +26,7 @@ function VisitForm() {
     if (id) {
       getVisit(id)
         .then((res) => {
-          const v = res.data;
+          const v = res.data.data.visit;
           setVisitorName(v.visitor?.fullName);
           setForm({
             visitor: v.visitor?._id,
@@ -61,7 +61,8 @@ function VisitForm() {
     if (!id && mode === 'new') {
       if (!person.fullName.trim()) found.fullName = 'Full name is required';
       if (!/^[0-9+\s-]{7,}$/.test(person.phone)) found.phone = 'Enter a valid phone number';
-      if (person.idNumber.trim() && !person.idType) found.idType = 'Choose the ID type';
+      if (!person.idType) found.idType = 'Choose the ID type';
+      if (!person.idNumber.trim()) found.idNumber = 'ID number is required';
     } else if (!form.visitor) {
       found.visitor = 'Select a visitor';
     }
@@ -82,10 +83,10 @@ function VisitForm() {
       if (!id && mode === 'new') {
         // step 1: save the new person
         const created = await createVisitor(person);
-        visitorId = created.data._id;
+        visitorId = created.data.data.visitor._id;
         // if the check-in below fails, the person is already saved, so switch to "returning visitor"
         setMode('existing');
-        setQ(created.data.fullName);
+        setQ(created.data.data.visitor.fullName);
       }
       // step 2: record the visit
       if (id) await updateVisit(id, form);
@@ -208,14 +209,15 @@ function VisitForm() {
                       value={person.idType}
                       onChange={handlePerson}
                     >
-                      <option value="">No ID presented</option>
+                      <option value="">Select ID type</option>
                       <option>National ID</option>
                       <option>Passport</option>
                       <option>Driver's License</option>
+                      <option>Other</option>
                     </select>
                     <div className="invalid-feedback">{errors.idType}</div>
                   </div>
-                  {personInput('idNumber', 'ID number (optional)')}
+                  {personInput('idNumber', 'ID number')}
                 </>
               )}
               <hr className="my-1" />

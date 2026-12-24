@@ -40,8 +40,7 @@ function VisitorForm() {
     if (!form.fullName.trim()) found.fullName = 'Full name is required';
     if (!/^[0-9+\s-]{7,}$/.test(form.phone)) found.phone = 'Enter a valid phone number';
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
-    if (!form.idType) found.idType = 'Choose the ID type';
-    if (!form.idNumber.trim()) found.idNumber = 'ID number is required';
+    if (form.idNumber.trim() && !form.idType) found.idType = 'Choose the ID type';
     return found;
   };
 
@@ -100,7 +99,7 @@ function VisitorForm() {
               value={form.idType}
               onChange={handleChange}
             >
-              <option value="">Select ID type</option>
+              <option value="">No ID Presented</option>
               <option>National ID</option>
               <option>Passport</option>
               <option>Driver's License</option>
@@ -108,7 +107,7 @@ function VisitorForm() {
             </select>
             <div className="invalid-feedback">{errors.idType}</div>
           </div>
-          {input('idNumber', 'ID number')}
+          {input('idNumber', 'ID number (optional)')}
           {input('company', 'Company (optional)')}
         </div>
         <div className="mt-4">

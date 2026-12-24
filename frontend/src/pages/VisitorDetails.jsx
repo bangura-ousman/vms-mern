@@ -25,7 +25,7 @@ function VisitorDetails() {
         <div className="d-flex flex-wrap justify-content-between gap-2">
           <div>
             <h3 className="mb-1">{visitor.fullName}</h3>
-            <div className="text-muted">{visitor.phone} | {visitor.idType}: {visitor.idNumber}</div>
+            <div className="text-muted">{visitor.phone} | {visitor.idNumber ? `${visitor.idType}: ${visitor.idNumber}` : 'No ID'}</div>
             {visitor.company && <div className="text-muted">{visitor.company}</div>}
           </div>
           <div>

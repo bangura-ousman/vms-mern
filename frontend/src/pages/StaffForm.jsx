@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getUser, getUsers, createUser, updateUser } from '../services/userService';
-import { BRANCHES } from '../utils/branches';
+import { getUser, createUser, updateUser } from '../services/userService';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
-
-const OTHER = '__other';
 
 function StaffForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'receptionist', branch: '', isActive: true });
-  const [newBranch, setNewBranch] = useState('');
-  const [branches, setBranches] = useState(BRANCHES);
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'receptionist', isActive: true });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -20,20 +15,13 @@ function StaffForm() {
   useEffect(() => {
     if (id) {
       getUser(id)
-        .then((res) => setForm({ ...res.data.data.user, branch: '', password: '' }))
+        .then((res) => {
+          const { name, email, role, isActive } = res.data.data.user;
+          setForm({ name, email, role, isActive, password: '' });
+        })
         .catch((err) => setServerError(errorText(err)));
     }
   }, [id]);
-
-  useEffect(() => {
-    // branches that staff already use also appear in the list
-    getUsers({ limit: 100 })
-      .then((res) => {
-        const used = res.data.data.map((u) => u.branch).filter(Boolean);
-        setBranches([...new Set([...BRANCHES, ...used])]);
-      })
-      .catch(() => {});
-  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -44,7 +32,7 @@ function StaffForm() {
     const found = {};
     if (!form.name.trim()) found.name = 'Name is required';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
-    if (!id && form.password.length < 6) found.password = 'Password must be at least 6 characters';
+    if ((!id || form.password) && form.password.length < 6) found.password = 'Password must be at least 6 characters';
     return found;
   };
 
@@ -54,14 +42,8 @@ function StaffForm() {
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    let branch = form.branch;
-    if (branch === OTHER) {
-      const typed = newBranch.trim();
-      // reuse an existing branch if the same name already exists
-      branch = branches.find((b) => b.toLowerCase() === typed.toLowerCase()) || typed;
-    }
-    const data = { name: form.name, email: form.email, role: form.role, branch, isActive: form.isActive };
-    if (!id) data.password = form.password;
+    const data = { name: form.name, email: form.email, role: form.role, isActive: form.isActive };
+    if (form.password) data.password = form.password;
 
     setSaving(true);
     try {
@@ -98,7 +80,7 @@ function StaffForm() {
         <div className="row g-3">
           {input('name', 'Full name')}
           {input('email', 'Email', 'email')}
-          {!id && input('password', 'Password', 'password')}
+          {input('password', id ? 'New password (leave blank to keep)' : 'Password', 'password')}
           <div className="col-md-6">
             <label className="form-label">Role</label>
             <select name="role" className="form-select" value={form.role} onChange={handleChange}>
@@ -106,29 +88,6 @@ function StaffForm() {
               <option value="admin">Admin</option>
             </select>
           </div>
-          <div className="col-md-6">
-            <label className="form-label">Branch</label>
-            <select name="branch" className={`form-select ${errors.branch ? 'is-invalid' : ''}`}
-              value={form.branch} onChange={handleChange}>
-              <option value="">{form.role === 'admin' ? 'All branches' : 'Select a branch'}</option>
-              {branches.map((b) => <option key={b} value={b}>{b}</option>)}
-              <option value={OTHER}>Other (add a new branch)</option>
-            </select>
-            <div className="invalid-feedback">{errors.branch}</div>
-          </div>
-          {form.branch === OTHER && (
-            <div className="col-md-6">
-              <label className="form-label">New branch name</label>
-              <input
-                className={`form-control ${errors.newBranch ? 'is-invalid' : ''}`}
-                placeholder="e.g. Basse Branch"
-                autoComplete="off"
-                value={newBranch}
-                onChange={(e) => setNewBranch(e.target.value)}
-              />
-              <div className="invalid-feedback">{errors.newBranch}</div>
-            </div>
-          )}
           <div className="col-12 form-check ms-2">
             <input id="active" name="isActive" type="checkbox" className="form-check-input"
               checked={form.isActive} onChange={handleChange} />

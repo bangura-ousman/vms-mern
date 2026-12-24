@@ -17,7 +17,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/setup" element={<Register />} />
+      <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/visitors" element={<Visitors />} />

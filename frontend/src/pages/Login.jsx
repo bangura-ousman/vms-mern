@@ -33,7 +33,8 @@ function Login() {
     setServerError('');
     try {
       const res = await login(form.email, form.password);
-      saveLogin(res.data.token, res.data.user);
+      const { token, user } = res.data.data;
+      saveLogin(token, user);
       navigate('/dashboard');
     } catch (err) {
       setServerError(err.response?.data?.message || 'Could not sign in. Please try again.');

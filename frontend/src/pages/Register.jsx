@@ -54,7 +54,7 @@ function Register() {
   );
 
   return (
-    <AuthShell title="First-time setup" subtitle="Create the first admin account">
+    <AuthShell title="Create account" subtitle="Register as a receptionist">
       <Message type="danger" text={serverError} onClose={() => setServerError('')} />
       <form onSubmit={handleSubmit} noValidate>
         {field('name', 'Full name', 'text', 'bi-person', 'name')}
@@ -62,7 +62,7 @@ function Register() {
         {field('password', 'Password', 'password', 'bi-lock', 'new-password')}
         {field('confirm', 'Confirm password', 'password', 'bi-lock-fill', 'new-password')}
         <button className="btn btn-primary w-100 py-2" disabled={loading}>
-          {loading ? 'Creating account...' : 'Create admin account'}
+          {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>
       <p className="mt-4 mb-0 text-center text-muted">

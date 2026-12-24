@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-// import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import AuthShell from '../components/AuthShell';
@@ -66,9 +65,9 @@ function Login() {
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
-      {/* <p className="mt-4 mb-0 text-center text-muted">
+      <p className="mt-4 mb-0 text-center text-muted">
         No account? <Link to="/register">Register</Link>
-      </p> */}
+      </p> 
     </AuthShell>
   );
 }

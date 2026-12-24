@@ -21,7 +21,7 @@ function Visits() {
 
   const load = () => {
     setLoading(true);
-    getVisits({ status, date, page, limit: 8 })
+    getVisits({ status, from: date || undefined, to: date || undefined, page, limit: 8 })
       .then((res) => {
         setVisits(res.data.data);
         setTotalPages(res.data.totalPages);

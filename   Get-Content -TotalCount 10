@@ -1,0 +1,134 @@
+warning: in the working copy of 'backend/src/app.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/controllers/auth.controller.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/controllers/dashboard.controller.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/controllers/visit.controller.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/controllers/visitor.controller.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/middleware/rateLimit.middleware.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/models/User.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/models/Visit.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/models/Visitor.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/routes/auth.routes.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/services/auth.service.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/services/dashboard.service.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/services/user.service.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/services/visit.service.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/services/visitor.service.js', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/backend/src/app.js b/backend/src/app.js[m
+[1mindex a7181c7..9f06a1d 100644[m
+[1m--- a/backend/src/app.js[m
+[1m+++ b/backend/src/app.js[m
+[36m@@ -11,6 +11,7 @@[m [mconst dashboardRoutes = require("./routes/dashboard.routes");[m
+ const { notFound, errorHandler } = require("./middleware/error.middleware");[m
+ [m
+ const app = express();[m
+[32m+[m[32mapp.set("trust proxy", 1);[m
+ [m
+ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")[m
+   .split(",")[m
+[1mdiff --git a/backend/src/controllers/auth.controller.js b/backend/src/controllers/auth.controller.js[m
+[1mindex afc5eb8..4388c31 100644[m
+[1m--- a/backend/src/controllers/auth.controller.js[m
+[1m+++ b/backend/src/controllers/auth.controller.js[m
+[36m@@ -23,4 +23,19 @@[m [mconst me = asyncHandler(async (req, res) => {[m
+   res.json({ success: true, data: { user: req.user } });[m
+ });[m
+ [m
+[31m-module.exports = { register, login, me };[m
+[32m+[m[32mconst changePassword = asyncHandler(async (req, res) => {[m
+[32m+[m[32m  await authService.changePassword(req.user._id, req.body.currentPassword, req.body.newPassword);[m
+[32m+[m[32m  res.json({ success: true, message: "Password changed." });[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mconst forgotPassword = asyncHandler(async (req, res) => {[m
+[32m+[m[32m  await authService.forgotPassword(req.body.email);[m
+[32m+[m[32m  res.json({ success: true, message: "If that email has an account, a reset link has been sent." });[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mconst resetPassword = asyncHandler(async (req, res) => {[m
+[32m+[m[32m  await authService.resetPassword(req.body.token, req.body.password);[m
+[32m+[m[32m  res.json({ success: true, message: "Password reset. You can now sign in." });[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mmodule.exports = { register, login, me, changePassword, forgotPassword, resetPassword };[m
+[1mdiff --git a/backend/src/controllers/dashboard.controller.js b/backend/src/controllers/dashboard.controller.js[m
+[1mindex 81d439c..f7fa99b 100644[m
+[1m--- a/backend/src/controllers/dashboard.controller.js[m
+[1m+++ b/backend/src/controllers/dashboard.controller.js[m
+[36m@@ -2,7 +2,7 @@[m [mconst service = require("../services/dashboard.service");[m
+ const asyncHandler = require("../utils/asyncHandler");[m
+ [m
+ const stats = asyncHandler(async (req, res) => {[m
+[31m-  const data = await service.getDashboardStats();[m
+[32m+[m[32m  const data = await service.getDashboardStats(req.user, req.query.branch);[m
+   res.json({ success: true, data });[m
+ });[m
+ [m
+[1mdiff --git a/backend/src/controllers/visit.controller.js b/backend/src/controllers/visit.controller.js[m
+[1mindex dc532f4..60cb246 100644[m
+[1m--- a/backend/src/controllers/visit.controller.js[m
+[1m+++ b/backend/src/controllers/visit.controller.js[m
+[36m@@ -2,27 +2,27 @@[m [mconst service = require("../services/visit.service");[m
+ const asyncHandler = require("../utils/asyncHandler");[m
+ [m
+ const list = asyncHandler(async (req, res) => {[m
+[31m-  const result = await service.listVisits(req.query);[m
+[32m+[m[32m  const result = await service.listVisits(req.query, req.user);[m
+   res.json({ success: true, data: result.items, pagination: result.pagination });[m
+ });[m
+ [m
+ const getOne = asyncHandler(async (req, res) => {[m
+[31m-  const visit = await service.getVisit(req.params.id);[m
+[32m+[m[32m  const visit = await service.getVisit(req.params.id, req.user);[m
+   res.json({ success: true, data: { visit } });[m
+ });[m
+ [m
+ const checkIn = asyncHandler(async (req, res) => {[m
+[31m-  const visit = await service.checkIn(req.body, req.user._id);[m
+[32m+[m[32m  const visit = await service.checkIn(req.body, req.user);[m
+   res.status(201).json({ success: true, message: "Visitor checked in.", data: { visit } });[m
+ });[m
+ [m
+ const checkOut = asyncHandler(async (req, res) => {[m
+[31m-  const visit = await service.checkout(req.params.id);[m
+[32m+[m[32m  const visit = await service.checkout(req.params.id, req.user);[m
+   res.json({ success: true, message: "Visitor checked out.", data: { visit } });[m
+ });[m
+ [m
+ const update = asyncHandler(async (req, res) => {[m
+[31m-  const visit = await service.updateVisit(req.params.id, req.body);[m
+[32m+[m[32m  const visit = await service.updateVisit(req.params.id, req.body, req.user);[m
+   res.json({ success: true, message: "Visit updated.", data: { visit } });[m
+ });[m
+ [m
+[1mdiff --git a/backend/src/controllers/visitor.controller.js b/backend/src/controllers/visitor.controller.js[m
+[1mindex 57cae2c..381ab4c 100644[m
+[1m--- a/backend/src/controllers/visitor.controller.js[m
+[1m+++ b/backend/src/controllers/visitor.controller.js[m
+[36m@@ -2,22 +2,22 @@[m [mconst service = require("../services/visitor.service");[m
+ const asyncHandler = require("../utils/asyncHandler");[m
+ [m
+ const list = asyncHandler(async (req, res) => {[m
+[31m-  const result = await service.listVisitors(req.query);[m
+[32m+[m[32m  const result = await service.listVisitors(req.query, req.user);[m
+   res.json({ success: true, data: result.items, pagination: result.pagination });[m
+ });[m
+ [m
+ const getOne = asyncHandler(async (req, res) => {[m
+[31m-  const result = await service.getVisitor(req.params.id);[m
+[32m+[m[32m  const result = await service.getVisitor(req.params.id, req.user);[m
+   res.json({ success: true, data: result });[m
+ });[m
+ [m
+ const create = asyncHandler(async (req, res) => {[m
+[31m-  const visitor = await service.createVisitor(req.body, req.user._id);[m
+[32m+[m[32m  const visitor = await service.createVisitor(req.body, req.user);[m
+   res.status(201).json({ success: true, message: "Visitor registered.", data: { visitor } });[m
+ });[m
+ [m
+ const update = asyncHandler(async (req, res) => {[m
+[31m-  const visitor = await service.updateVisitor(req.params.id, req.body);[m
+[32m+[m[32m  const visitor = await service.updateVisitor(req.params.id, req.body, req.user);[m
+   res.json({ success: true, message: "Visitor updated.", data: { visitor } });[m
+ });[m
+ [m
+[1mdiff --git a/backend/src/middleware/rateLimit.midd

@@ -1,4 +1,5 @@
 const Visit = require("../models/Visit");
+const { branchScope } = require("../utils/branch");
 
 function startOfDay(date) {
   const value = new Date(date);
@@ -19,7 +20,9 @@ function startOfMonth(date) {
   return value;
 }
 
-async function getDashboardStats() {
+async function getDashboardStats(user, requestedBranch) {
+  const branch = branchScope(user, requestedBranch);
+  const only = branch ? { branch } : {};
   const now = new Date();
   const today = startOfDay(now);
   const week = startOfWeek(now);
@@ -27,11 +30,11 @@ async function getDashboardStats() {
 
   const [visitorsInside, visitsToday, visitsThisWeek, visitsThisMonth, recentVisits] =
     await Promise.all([
-      Visit.countDocuments({ status: "checked-in" }),
-      Visit.countDocuments({ checkInTime: { $gte: today, $lte: now } }),
-      Visit.countDocuments({ checkInTime: { $gte: week, $lte: now } }),
-      Visit.countDocuments({ checkInTime: { $gte: month, $lte: now } }),
-      Visit.find().populate("visitor", "fullName phone")
+      Visit.countDocuments({ ...only, status: "checked-in" }),
+      Visit.countDocuments({ ...only, checkInTime: { $gte: today, $lte: now } }),
+      Visit.countDocuments({ ...only, checkInTime: { $gte: week, $lte: now } }),
+      Visit.countDocuments({ ...only, checkInTime: { $gte: month, $lte: now } }),
+      Visit.find(only).populate("visitor", "fullName phone")
         .populate("handledBy", "name")
         .sort({ checkInTime: -1 }).limit(8)
     ]);

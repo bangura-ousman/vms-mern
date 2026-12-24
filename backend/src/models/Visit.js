@@ -9,6 +9,7 @@ const visitSchema = new mongoose.Schema({
   checkInTime: { type: Date, default: Date.now, required: true },
   checkOutTime: { type: Date, default: null },
   handledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  branch: { type: String, trim: true, default: "", index: true },
   notes: { type: String, trim: true, default: "", maxlength: 1000 }
 }, { timestamps: true });
 

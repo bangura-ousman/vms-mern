@@ -1,11 +1,14 @@
 const mongoose = require("mongoose");
 const Visit = require("../models/Visit");
 const Visitor = require("../models/Visitor");
+const { branchScope } = require("../utils/branch");
 const { getPagination, paginationMeta } = require("../utils/apiFeatures");
 
-async function listVisits(query) {
+async function listVisits(query, user) {
   const { page, limit, skip } = getPagination(query);
   const filter = {};
+  const branch = branchScope(user, query.branch);
+  if (branch) filter.branch = branch;
 
   if (query.status && ["checked-in", "checked-out"].includes(query.status)) {
     filter.status = query.status;
@@ -36,8 +39,14 @@ async function listVisits(query) {
   return { items, pagination: paginationMeta(total, page, limit) };
 }
 
-async function getVisit(id) {
-  const visit = await Visit.findById(id)
+// Finds a visit only if this user's branch is allowed to see it.
+function visitQuery(id, user) {
+  const branch = branchScope(user);
+  return Visit.findOne({ _id: id, ...(branch && { branch }) });
+}
+
+async function getVisit(id, user) {
+  const visit = await visitQuery(id, user)
     .populate("visitor")
     .populate("handledBy", "name email");
   if (!visit) {
@@ -48,14 +57,20 @@ async function getVisit(id) {
   return visit;
 }
 
-async function checkIn(data, userId) {
+async function checkIn(data, user) {
   if (!mongoose.isValidObjectId(data.visitor)) {
     const error = new Error("Invalid visitor ID.");
     error.statusCode = 400;
     throw error;
   }
+  const branch = branchScope(user, data.branch);
+  if (!branch) {
+    const error = new Error("Select the branch for this visit.");
+    error.statusCode = 400;
+    throw error;
+  }
   const visitor = await Visitor.findById(data.visitor);
-  if (!visitor) {
+  if (!visitor || (user.role !== "admin" && !visitor.branches.includes(branch))) {
     const error = new Error("Visitor not found.");
     error.statusCode = 404;
     throw error;
@@ -69,17 +84,23 @@ async function checkIn(data, userId) {
   }
 
   const visit = await Visit.create({
-    ...data,
+    visitor: data.visitor,
+    hostName: data.hostName,
+    department: data.department,
+    purpose: data.purpose,
+    notes: data.notes,
+    branch,
     status: "checked-in",
     checkInTime: new Date(),
     checkOutTime: null,
-    handledBy: userId
+    handledBy: user._id
   });
-  return getVisit(visit._id);
+  await Visitor.updateOne({ _id: visitor._id }, { $addToSet: { branches: branch } });
+  return getVisit(visit._id, user);
 }
 
-async function checkout(id) {
-  const visit = await Visit.findById(id);
+async function checkout(id, user) {
+  const visit = await visitQuery(id, user);
   if (!visit) {
     const error = new Error("Visit not found.");
     error.statusCode = 404;
@@ -94,11 +115,11 @@ async function checkout(id) {
   visit.status = "checked-out";
   visit.checkOutTime = new Date();
   await visit.save();
-  return getVisit(visit._id);
+  return getVisit(visit._id, user);
 }
 
-async function updateVisit(id, data) {
-  const visit = await Visit.findById(id);
+async function updateVisit(id, data, user) {
+  const visit = await visitQuery(id, user);
   if (!visit) {
     const error = new Error("Visit not found.");
     error.statusCode = 404;
@@ -109,13 +130,12 @@ async function updateVisit(id, data) {
     error.statusCode = 400;
     throw error;
   }
-  // Status and timestamps are controlled by check-in/check-out endpoints.
-  delete data.status;
-  delete data.checkInTime;
-  delete data.checkOutTime;
-  Object.assign(visit, data);
+  // Status, timestamps, visitor and branch cannot be changed here.
+  for (const key of ["hostName", "department", "purpose", "notes"]) {
+    if (data[key] !== undefined) visit[key] = data[key];
+  }
   await visit.save();
-  return getVisit(visit._id);
+  return getVisit(visit._id, user);
 }
 
 async function deleteVisit(id) {

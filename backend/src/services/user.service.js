@@ -18,8 +18,27 @@ async function listUsers(query) {
   return { items, pagination: paginationMeta(total, page, limit) };
 }
 
+function pickUserFields(data) {
+  const fields = {};
+  for (const key of ["name", "email", "password", "role", "isActive", "branch"]) {
+    if (data[key] !== undefined) fields[key] = data[key];
+  }
+  return fields;
+}
+
+function requireBranch(role, branch) {
+  if (role !== "admin" && !String(branch || "").trim()) {
+    const error = new Error("Select a branch for this receptionist.");
+    error.statusCode = 400;
+    throw error;
+  }
+}
+
 async function createUser(data) {
-  const user = await User.create(data);
+  const fields = pickUserFields(data);
+  requireBranch(fields.role, fields.branch);
+  if (fields.role === "admin") fields.branch = "";
+  const user = await User.create(fields);
   return user;
 }
 
@@ -29,13 +48,20 @@ async function updateUser(id, data, currentUserId) {
     error.statusCode = 400;
     throw error;
   }
+  if (id === String(currentUserId) && data.role && data.role !== "admin") {
+    const error = new Error("You cannot remove your own admin role.");
+    error.statusCode = 400;
+    throw error;
+  }
   const user = await User.findById(id);
   if (!user) {
     const error = new Error("Staff user not found.");
     error.statusCode = 404;
     throw error;
   }
-  Object.assign(user, data);
+  Object.assign(user, pickUserFields(data));
+  requireBranch(user.role, user.branch);
+  if (user.role === "admin") user.branch = "";
   await user.save();
   return user;
 }

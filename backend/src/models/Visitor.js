@@ -21,6 +21,7 @@ const visitorSchema = new mongoose.Schema({
   },
   idNumber: { type: String, required: true, trim: true, uppercase: true, unique: true },
   company: { type: String, trim: true, default: "", maxlength: 120 },
+  branches: { type: [String], default: [], index: true },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 }, { timestamps: true });
 

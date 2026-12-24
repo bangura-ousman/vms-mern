@@ -23,4 +23,19 @@ const me = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: req.user } });
 });
 
-module.exports = { register, login, me };
+const changePassword = asyncHandler(async (req, res) => {
+  await authService.changePassword(req.user._id, req.body.currentPassword, req.body.newPassword);
+  res.json({ success: true, message: "Password changed." });
+});
+
+const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.forgotPassword(req.body.email);
+  res.json({ success: true, message: "If that email has an account, a reset link has been sent." });
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  await authService.resetPassword(req.body.token, req.body.password);
+  res.json({ success: true, message: "Password reset. You can now sign in." });
+});
+
+module.exports = { register, login, me, changePassword, forgotPassword, resetPassword };

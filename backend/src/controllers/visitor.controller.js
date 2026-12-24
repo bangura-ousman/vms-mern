@@ -2,22 +2,22 @@ const service = require("../services/visitor.service");
 const asyncHandler = require("../utils/asyncHandler");
 
 const list = asyncHandler(async (req, res) => {
-  const result = await service.listVisitors(req.query);
+  const result = await service.listVisitors(req.query, req.user);
   res.json({ success: true, data: result.items, pagination: result.pagination });
 });
 
 const getOne = asyncHandler(async (req, res) => {
-  const result = await service.getVisitor(req.params.id);
+  const result = await service.getVisitor(req.params.id, req.user);
   res.json({ success: true, data: result });
 });
 
 const create = asyncHandler(async (req, res) => {
-  const visitor = await service.createVisitor(req.body, req.user._id);
+  const visitor = await service.createVisitor(req.body, req.user);
   res.status(201).json({ success: true, message: "Visitor registered.", data: { visitor } });
 });
 
 const update = asyncHandler(async (req, res) => {
-  const visitor = await service.updateVisitor(req.params.id, req.body);
+  const visitor = await service.updateVisitor(req.params.id, req.body, req.user);
   res.json({ success: true, message: "Visitor updated.", data: { visitor } });
 });
 

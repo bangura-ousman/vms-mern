@@ -12,7 +12,7 @@ function VisitorDetails() {
 
   useEffect(() => {
     getVisitor(id)
-      .then((res) => setVisitor(res.data))
+      .then((res) => setVisitor({ ...res.data.data.visitor, visits: res.data.data.visits }))
       .catch((err) => setError(errorText(err)));
   }, [id]);
 

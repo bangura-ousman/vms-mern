@@ -54,7 +54,7 @@ async function getVisitor(id, user) {
 async function createVisitor(data, user) {
   const branch = branchScope(user);
   const fields = pickVisitorFields(data);
-  if (branch) {
+  if (branch && fields.idNumber) {
     // A person already registered at another branch is shared with this one, not duplicated.
     const existing = await Visitor.findOne({
       idType: fields.idType,

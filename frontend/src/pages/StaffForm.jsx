@@ -20,7 +20,7 @@ function StaffForm() {
   useEffect(() => {
     if (id) {
       getUser(id)
-        .then((res) => setForm({ ...res.data, branch: res.data.branch || '', password: '' }))
+        .then((res) => setForm({ ...res.data.data.user, branch: '', password: '' }))
         .catch((err) => setServerError(errorText(err)));
     }
   }, [id]);
@@ -44,9 +44,7 @@ function StaffForm() {
     const found = {};
     if (!form.name.trim()) found.name = 'Name is required';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
-    if ((!id || form.password) && form.password.length < 6) found.password = 'Password must be at least 6 characters';
-    if (form.role === 'receptionist' && !form.branch) found.branch = 'Choose a branch for a receptionist';
-    if (form.branch === OTHER && !newBranch.trim()) found.newBranch = 'Enter the new branch name';
+    if (!id && form.password.length < 6) found.password = 'Password must be at least 6 characters';
     return found;
   };
 
@@ -63,7 +61,7 @@ function StaffForm() {
       branch = branches.find((b) => b.toLowerCase() === typed.toLowerCase()) || typed;
     }
     const data = { name: form.name, email: form.email, role: form.role, branch, isActive: form.isActive };
-    if (form.password) data.password = form.password;
+    if (!id) data.password = form.password;
 
     setSaving(true);
     try {
@@ -100,7 +98,7 @@ function StaffForm() {
         <div className="row g-3">
           {input('name', 'Full name')}
           {input('email', 'Email', 'email')}
-          {input('password', id ? 'New password (leave blank to keep)' : 'Password', 'password')}
+          {!id && input('password', 'Password', 'password')}
           <div className="col-md-6">
             <label className="form-label">Role</label>
             <select name="role" className="form-select" value={form.role} onChange={handleChange}>

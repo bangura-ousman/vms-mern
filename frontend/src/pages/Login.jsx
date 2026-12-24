@@ -65,9 +65,7 @@ function Login() {
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
-      <p className="mt-4 mb-0 text-center text-muted">
-        No account? <Link to="/register">Register</Link>
-      </p> 
+      <div className="mt-3 text-center"><Link to="/forgot-password">Forgot password?</Link></div>
     </AuthShell>
   );
 }

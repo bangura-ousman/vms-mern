@@ -1,3 +1,3 @@
 import api from './api';
 
-export const getStats = () => api.get('/dashboard/stats');
+export const getStats = (branch) => api.get('/dashboard/stats', { params: { branch: branch || undefined } });

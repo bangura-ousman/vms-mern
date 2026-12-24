@@ -3,11 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getUser, createUser, updateUser } from '../services/userService';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
+import { BRANCHES } from '../utils/branches';
 
 function StaffForm() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'receptionist', isActive: true });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'receptionist', branch: '', isActive: true });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -16,8 +17,8 @@ function StaffForm() {
     if (id) {
       getUser(id)
         .then((res) => {
-          const { name, email, role, isActive } = res.data.data.user;
-          setForm({ name, email, role, isActive, password: '' });
+          const { name, email, role, isActive, branch = '' } = res.data.data.user;
+          setForm({ name, email, role, isActive, branch, password: '' });
         })
         .catch((err) => setServerError(errorText(err)));
     }
@@ -33,6 +34,7 @@ function StaffForm() {
     if (!form.name.trim()) found.name = 'Name is required';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) found.email = 'Enter a valid email';
     if ((!id || form.password) && form.password.length < 6) found.password = 'Password must be at least 6 characters';
+    if (form.role === 'receptionist' && !form.branch) found.branch = 'Select a branch';
     return found;
   };
 
@@ -42,7 +44,7 @@ function StaffForm() {
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    const data = { name: form.name, email: form.email, role: form.role, isActive: form.isActive };
+    const data = { name: form.name, email: form.email, role: form.role, branch: form.branch, isActive: form.isActive };
     if (form.password) data.password = form.password;
 
     setSaving(true);
@@ -88,6 +90,17 @@ function StaffForm() {
               <option value="admin">Admin</option>
             </select>
           </div>
+          {form.role === 'receptionist' && (
+            <div className="col-md-6">
+              <label className="form-label">Branch</label>
+              <select name="branch" className={`form-select ${errors.branch ? 'is-invalid' : ''}`}
+                value={form.branch} onChange={handleChange}>
+                <option value="">Select a branch</option>
+                {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <div className="invalid-feedback">{errors.branch}</div>
+            </div>
+          )}
           <div className="col-12 form-check ms-2">
             <input id="active" name="isActive" type="checkbox" className="form-check-input"
               checked={form.isActive} onChange={handleChange} />

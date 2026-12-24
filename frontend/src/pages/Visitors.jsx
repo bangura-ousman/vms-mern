@@ -6,10 +6,12 @@ import Spinner from '../components/Spinner';
 import Message from '../components/Message';
 import Pagination from '../components/Pagination';
 import { errorText } from '../utils/errorText';
+import BranchFilter from '../components/BranchFilter';
 
 function Visitors() {
   const { user } = useAuth();
   const [visitors, setVisitors] = useState([]);
+  const [branch, setBranch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState('');
@@ -18,17 +20,17 @@ function Visitors() {
 
   const load = () => {
     setLoading(true);
-    getVisitors({ search, page, limit: 8 })
+    getVisitors({ search, branch: branch || undefined, page, limit: 8 })
       .then((res) => {
         setVisitors(res.data.data);
-        setTotalPages(res.data.totalPages);
+        setTotalPages(res.data.pagination.totalPages || 1);
       })
       .catch((err) => setMessage({ type: 'danger', text: errorText(err) }))
       .finally(() => setLoading(false));
   };
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(load, [search, page]);
+  useEffect(load, [search, branch, page]);
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this visitor?')) return;
@@ -54,6 +56,11 @@ function Visitors() {
         value={search}
         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
       />
+      {user.role === 'admin' && (
+        <div className="mb-3">
+          <BranchFilter value={branch} onChange={(v) => { setBranch(v); setPage(1); }} />
+        </div>
+      )}
       {loading ? <Spinner /> : (
         <div className="table-responsive card shadow-sm">
           <table className="table mb-0 align-middle">

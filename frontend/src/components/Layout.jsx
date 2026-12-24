@@ -8,6 +8,7 @@ const links = [
   { to: '/visits', label: 'Visits', icon: 'bi-clock-history', end: true },
   { to: '/visits/new', label: 'New check-in', icon: 'bi-door-open' },
   { to: '/staff', label: 'Staff', icon: 'bi-shield-lock', admin: true },
+  { to: '/password', label: 'Change password', icon: 'bi-key' },
 ];
 
 function Layout() {

@@ -4,12 +4,16 @@ import { getVisitors, createVisitor } from '../services/visitorService';
 import { getVisit, checkIn, updateVisit } from '../services/visitService';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
+import { useAuth } from '../context/AuthContext';
+import { BRANCHES } from '../utils/branches';
 
 const emptyPerson = { fullName: '', phone: '', idType: '', idNumber: '' };
 
 function VisitForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user.role === 'admin';
   const location = useLocation();
   const [mode, setMode] = useState('existing'); // existing = returning visitor, new = first visit
   const [visitors, setVisitors] = useState([]);
@@ -17,7 +21,7 @@ function VisitForm() {
   const [q, setQ] = useState(location.state?.search || '');
   const [visitorName, setVisitorName] = useState('');
   const [person, setPerson] = useState(emptyPerson);
-  const [form, setForm] = useState({ visitor: '', hostName: '', department: '', purpose: '', notes: '' });
+  const [form, setForm] = useState({ visitor: '', hostName: '', department: '', purpose: '', notes: '', branch: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -69,6 +73,7 @@ function VisitForm() {
     if (!form.hostName.trim()) found.hostName = 'Host name is required';
     if (!form.department.trim()) found.department = 'Department is required';
     if (!form.purpose.trim()) found.purpose = 'Purpose is required';
+    if (!id && isAdmin && !form.branch) found.branch = 'Select the branch';
     return found;
   };
 
@@ -222,6 +227,17 @@ function VisitForm() {
               )}
               <hr className="my-1" />
             </>
+          )}
+          {!id && isAdmin && (
+            <div className="col-md-6">
+              <label className="form-label">Branch</label>
+              <select name="branch" className={`form-select ${errors.branch ? 'is-invalid' : ''}`}
+                value={form.branch} onChange={handleChange}>
+                <option value="">Select a branch</option>
+                {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <div className="invalid-feedback">{errors.branch}</div>
+            </div>
           )}
           {input('hostName', 'Host (person being visited)')}
           {input('department', 'Department')}

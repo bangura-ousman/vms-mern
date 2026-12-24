@@ -6,6 +6,7 @@ import Spinner from '../components/Spinner';
 import Message from '../components/Message';
 import Pagination from '../components/Pagination';
 import { errorText } from '../utils/errorText';
+import BranchFilter from '../components/BranchFilter';
 
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
 
@@ -14,6 +15,7 @@ function Visits() {
   const [visits, setVisits] = useState([]);
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
+  const [branch, setBranch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -21,17 +23,17 @@ function Visits() {
 
   const load = () => {
     setLoading(true);
-    getVisits({ status, from: date || undefined, to: date || undefined, page, limit: 8 })
+    getVisits({ status, from: date || undefined, to: date || undefined, branch: branch || undefined, page, limit: 8 })
       .then((res) => {
         setVisits(res.data.data);
-        setTotalPages(res.data.totalPages);
+        setTotalPages(res.data.pagination.totalPages || 1);
       })
       .catch((err) => setMessage({ type: 'danger', text: errorText(err) }))
       .finally(() => setLoading(false));
   };
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(load, [status, date, page]);
+  useEffect(load, [status, date, branch, page]);
 
   const run = async (action, okText) => {
     try {
@@ -66,12 +68,13 @@ function Visits() {
         </div>
         <input type="date" className="form-control w-auto" value={date}
           onChange={(e) => { setDate(e.target.value); setPage(1); }} />
+        {user.role === 'admin' && <BranchFilter value={branch} onChange={(v) => { setBranch(v); setPage(1); }} />}
       </div>
       {loading ? <Spinner /> : (
         <div className="table-responsive card shadow-sm">
           <table className="table mb-0 align-middle">
             <thead>
-              <tr><th>Visitor</th><th>Host</th><th>Department</th><th>Status</th><th>Check-in</th><th>Check-out</th><th></th></tr>
+              <tr><th>Visitor</th><th>Host</th><th>Department</th>{user.role === 'admin' && <th>Branch</th>}<th>Status</th><th>Check-in</th><th>Check-out</th><th></th></tr>
             </thead>
             <tbody>
               {visits.map((v) => (
@@ -79,6 +82,7 @@ function Visits() {
                   <td>{v.visitor?.fullName}</td>
                   <td>{v.hostName}</td>
                   <td>{v.department}</td>
+                  {user.role === 'admin' && <td>{v.branch || '-'}</td>}
                   <td>
                     <span className={`badge ${v.status === 'checked-in' ? 'bg-success' : 'bg-secondary'}`}>{v.status}</span>
                   </td>
@@ -100,7 +104,7 @@ function Visits() {
                 </tr>
               ))}
               {visits.length === 0 && (
-                <tr><td colSpan="7" className="text-center text-muted">No visits found</td></tr>
+                <tr><td colSpan={user.role === 'admin' ? 8 : 7} className="text-center text-muted">No visits found</td></tr>
               )}
             </tbody>
           </table>

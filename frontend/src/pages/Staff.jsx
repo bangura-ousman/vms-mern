@@ -53,24 +53,23 @@ function Staff() {
       {loading ? <Spinner /> : (
         <div className="table-responsive card shadow-sm">
           <table className="table mb-0 align-middle">
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u._id}>
                   <td>{u.name}</td>
                   <td>{u.email}</td>
                   <td>{u.role}</td>
-                  <td>{u.branch || '-'}</td>
                   <td><span className={`badge ${u.isActive ? 'bg-success' : 'bg-secondary'}`}>{u.isActive ? 'Active' : 'Inactive'}</span></td>
                   <td className="text-end text-nowrap">
                     <Link to={`/staff/${u._id}/edit`} className="btn btn-sm btn-outline-secondary me-1">Edit</Link>
-                    {u._id !== user.id && (
+                      {u._id !== user._id && (
                       <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(u._id)}>Delete</button>
                     )}
                   </td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan="6" className="text-center text-muted">No staff found</td></tr>}
+              {users.length === 0 && <tr><td colSpan="5" className="text-center text-muted">No staff found</td></tr>}
             </tbody>
           </table>
         </div>

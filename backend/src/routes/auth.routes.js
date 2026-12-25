@@ -20,8 +20,6 @@ router.post("/login",loginLimiter, [
   body("password").notEmpty().withMessage("Password is required.")
 ], validateRequest, controller.login);
 
-router.get("/me", protect, controller.me);
-
 router.post("/forgot-password", resetLimiter, [
   body("email").isEmail().withMessage("A valid email is required.")
 ], validateRequest, controller.forgotPassword);

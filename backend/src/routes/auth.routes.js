@@ -2,18 +2,9 @@ const router = require("express").Router();
 const { body } = require("express-validator");
 const controller = require("../controllers/auth.controller");
 const { protect } = require("../middleware/auth.middleware");
-const { authorize } = require("../middleware/role.middleware");
-const userController = require("../controllers/user.controller");
 const { validateRequest } = require("../middleware/validation.middleware");
 const { loginLimiter, resetLimiter } = require("../middleware/rateLimit.middleware");
 
-
-// Only an admin can create accounts.
-router.post("/register", protect, authorize("admin"), [
-  body("name").trim().notEmpty().withMessage("Name is required."),
-  body("email").isEmail().withMessage("A valid email is required."),
-  body("password").isLength({ min: 6 }).withMessage("Password must be at least 6 characters.")
-], validateRequest, userController.create);
 
 router.post("/login",loginLimiter, [
   body("email").isEmail().withMessage("A valid email is required."),

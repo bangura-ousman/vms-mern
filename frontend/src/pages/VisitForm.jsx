@@ -5,7 +5,7 @@ import { getVisit, checkIn, updateVisit } from '../services/visitService';
 import Message from '../components/Message';
 import { errorText } from '../utils/errorText';
 import { useAuth } from '../context/AuthContext';
-import { BRANCHES } from '../utils/branches';
+import { BRANCHES, loadBranches } from '../utils/branches';
 
 const emptyPerson = { fullName: '', phone: '', idType: '', idNumber: '' };
 
@@ -14,6 +14,11 @@ function VisitForm() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user.role === 'admin';
+  const [branches, setBranches] = useState(BRANCHES);
+
+  useEffect(() => {
+    if (isAdmin) loadBranches().then(setBranches).catch(() => {});
+  }, [isAdmin]);
   const location = useLocation();
   const [mode, setMode] = useState('existing'); // existing = returning visitor, new = first visit
   const [visitors, setVisitors] = useState([]);
@@ -233,7 +238,7 @@ function VisitForm() {
               <select name="branch" className={`form-select ${errors.branch ? 'is-invalid' : ''}`}
                 value={form.branch} onChange={handleChange}>
                 <option value="">Select a branch</option>
-                {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+                {branches.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
               <div className="invalid-feedback">{errors.branch}</div>
             </div>
